@@ -81,6 +81,7 @@ export interface ChannelMapItem {
 }
 
 export interface Revision {
+  sboms?: { format: string; url: string }[];
   /** The timestamp of this revision's creation. */
   "created-at"?: string;
   download?: {

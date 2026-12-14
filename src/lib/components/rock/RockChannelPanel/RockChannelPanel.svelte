@@ -9,6 +9,7 @@
 <script lang="ts">
   import {
     DateTime,
+    Link,
     Select,
   } from "@canonical/svelte-ds-app-launchpad";
   import { CloseIcon } from "@canonical/svelte-icons";
@@ -94,6 +95,7 @@
               <th scope="col"><SmallCaps>Revision</SmallCaps></th>
               <th scope="col"><SmallCaps>Architecture</SmallCaps></th>
               <th scope="col"><SmallCaps>Size</SmallCaps></th>
+              <th scope="col"><SmallCaps>SBOM</SmallCaps></th>
               <th scope="col"><SmallCaps>Updated</SmallCaps></th>
               <th scope="col"><SmallCaps>Digest</SmallCaps></th>
             </tr>
@@ -113,6 +115,22 @@
                   {:else}
                     <EmptyCell />
                   {/if}
+                </td>
+                <td>
+                  {#each row.sboms as sbom (sbom.url)}
+                    <div>
+                      <Link
+                        href={sbom.url}
+                        download
+                        title={sbom.format}
+                        aria-label={`Download ${sbom.format} SBOM for ${row.architecture} revision ${row.revision}`}
+                      >
+                        {row.sboms.length > 1 ? `Download (${sbom.format})` : "Download"}
+                      </Link>
+                    </div>
+                  {:else}
+                    <EmptyCell />
+                  {/each}
                 </td>
                 <td>
                   {#if row.updated}
