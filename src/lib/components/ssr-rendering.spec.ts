@@ -29,12 +29,14 @@ const ROCK = makeInfoRock({
 
 /** Visible text of server-rendered HTML, so assertions can't match SVG path data or attributes. */
 function visibleText(html: string): string {
-  return html
-    .replace(/<svg[\s\S]*?<\/svg>/g, "")
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  let text = html;
+  let previous: string;
+  // Repeat until stable so no partial tag or comment can survive a single pass.
+  do {
+    previous = text;
+    text = text.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, " ");
+  } while (text !== previous);
+  return text.replace(/\s+/g, " ").trim();
 }
 
 describe("RockHero server rendering", () => {
