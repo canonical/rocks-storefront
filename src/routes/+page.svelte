@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Checkbox } from "@canonical/svelte-ds-app-launchpad";
+  import { CheckboxInput } from "@canonical/svelte-ds-global-form";
   import { array, optional, string } from "valibot";
   import { RockList } from "$lib/components/rock/RockList";
   import { Heading } from "$lib/components/ui/Heading";
@@ -71,10 +71,10 @@
             <!-- TODO: change this in some way to move the form logic into the SearchForm component -->
             <fieldset class="ds checkbox-group">
                 <legend class="visually-hidden">Categories</legend>
-                {#each CATEGORIES as category}
+                {#each CATEGORIES as category (category)}
                     {@const lower = category.toLowerCase() }
-                    <label class="ds checkbox-label" for="checkbox-{lower}">
-                        <Checkbox id="checkbox-{lower}" form="search-form" name="category" bind:group={params.category} value={category}/>
+                    <label for="checkbox-{lower}">
+                        <CheckboxInput id="checkbox-{lower}" form="search-form" name="category" bind:group={params.category} value={category}/>
                         {category}
                     </label>
                 {/each}

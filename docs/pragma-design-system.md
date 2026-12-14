@@ -6,7 +6,7 @@ This app is a **POC for adopting Canonical's [Pragma](https://github.com/canonic
 
 When building any UI, go down this list and stop at the first that applies:
 
-1. **Use a Pragma component if one exists.** Reuse `@canonical/svelte-ds-app-launchpad` components as much as possible (they're the only ready-made Pragma Svelte components). Wrap them in thin local components so they're easy to swap later.
+1. **Use a Pragma component if one exists — global tier first.** Prefer the global Svelte packages (`@canonical/svelte-ds-global`, `@canonical/svelte-ds-global-form`); fall back to `@canonical/svelte-ds-app-launchpad` only when there's no global equivalent. Use global components directly; wrap only Launchpad components (e.g. `ui/Table`, `ui/SidePanel`), since those are a temporary bridge we expect to swap.
 2. **No component → build our own, styled with GENERIC Pragma tokens** from `@canonical/styles` (`--color-*`, `--space-*`, `--dimension-*`, `--typography-*`).
 3. **No suitable generic token → STOP and flag it.** Do not hardcode a value and do not reach for a launchpad token. Raise it so we add a **project-defined token** (see below).
 4. **Never author `--lp-*` (launchpad) tokens in our own styles.** Enforced in CI by the `check:tokens` script.
@@ -44,15 +44,34 @@ Pragma exposes two **non-interchangeable** token vocabularies:
 
 They're disconnected: `--lp-*` tokens are their own raw literals and reference the generic set 0 times. Generic colours theme automatically via native `light-dark()`. Generic typography has no `font:` shorthand — it's decomposed into sub-tokens, so heading/body rules set the five individually (`-font-family`, `-font-size`, `-font-weight`, `-letter-spacing`, `-line-height`), e.g. `--typography-heading-1-font-size`.
 
-## Why launchpad components at all
+## Global tier vs launchpad components
 
-There is **no global Svelte component package** in Pragma yet (`react-ds-global` exists; `svelte-ds-global` does not). The only ready-made Pragma Svelte components are the app-specific ones, and `@canonical/svelte-ds-app-launchpad` is the most complete — so it's our component source until we build our own / upstream ships a Svelte global tier.
+Pragma now publishes global Svelte packages (`svelte-ds-global`, `svelte-ds-global-form`, `svelte-ds-app`), but they cover only part of what we need (e.g. no Table, SidePanel, Tooltip, Chip or DateTime yet). Launchpad and our own components are **temporary**: move each to the global tier as soon as an equivalent exists.
+
+| Base component | Source |
+| --- | --- |
+| Checkbox (home page categories) | Global — `CheckboxInput` from `@canonical/svelte-ds-global-form` |
+| Everything else Pragma-backed (Button, Link, Select, SearchBox, Chip, Tooltip, DateTime, Table, SidePanel) | Launchpad, until migrated |
+
+Global packages ship uncompiled `.svelte` files (built with `svelte-package`) that our Vite build compiles, plus a `styles.css` per component on the generic tokens, in the `ds.components.global` cascade layer. They require `@canonical/styles` on the same version line (currently `0.51`).
+
+## Icons served at `/icons`
+
+Global Pragma components and styles load glyphs from `/icons/<name>.svg` **at runtime** instead of bundling them — e.g. the checkbox checkmark is `mask-image: url("/icons/checkmark.svg#checkmark")`. The SVGs ship in `@canonical/ds-assets`, but the app must serve them; an unserved icon renders as nothing, with no error.
+
+[`src/routes/icons/[icon]/+server.ts`](../src/routes/icons/%5Bicon%5D/+server.ts) serves them straight from the installed package (no copies to drift), accepting only plain `name.svg` paths. Because it reads the package at runtime, `@canonical/ds-assets` is a production `dependency` (the rock image installs only `dependencies`). App-specific icons go in `static/icons/` with a product prefix (`rocks-*.svg`).
+
+This mirrors Pragma's own SvelteKit boilerplate; it isn't stated in the component docs:
+
+- [Pragma Svelte boilerplate — `routes/icons/[icon]/+server.ts`](https://github.com/canonical/pragma-web/blob/main/apps/svelte/boilerplate/src/routes/icons/%5Bicon%5D/%2Bserver.ts)
+- [`@canonical/ds-assets` README — Custom Icons](https://github.com/canonical/pragma-web/tree/main/packages/ds-assets#custom-icons) ("Serve each SVG next to the built-in ones, at `/icons/…`")
 
 ## How it's wired
 
 Imported once in [`src/app.css`](../src/app.css):
 
 - `@canonical/styles` — generic tokens + typography (**what we author with**)
+- `@canonical/svelte-ds-global-form/index.css` is **not** imported yet: it only styles the chrome-based inputs (`.ds.input`, `.ds.form`), which the checkbox doesn't use. Add it with the first text/select input from that package.
 - `@canonical/svelte-ds-app-launchpad/styles.css` + `@canonical/launchpad-design-tokens/...` — needed so the launchpad components we reuse render correctly
 
 ## Migration endpoint
