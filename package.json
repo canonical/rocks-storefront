@@ -35,7 +35,7 @@
     "@canonical/styles": "0.29.0",
     "@canonical/styles-typography": "0.29.0",
     "@canonical/svelte-ds-app-launchpad": "0.27.0",
-    "@canonical/svelte-icons": "0.0.9",
+    "@canonical/svelte-icons": "0.2.0",
     "@floating-ui/dom": "1.7.6",
     "@opentelemetry/instrumentation": "^0.223.0",
     "@opentelemetry/instrumentation-undici": "^0.33.0",
