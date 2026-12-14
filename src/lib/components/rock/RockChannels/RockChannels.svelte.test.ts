@@ -241,6 +241,63 @@ describe("RockChannels.svelte", () => {
       .toBeVisible();
   });
 
+  it("links SBOMs only on the matching architecture row", async () => {
+    const url = "https://api.pkg.store/api/v1/sboms/download/7.spdx2.3.json";
+    const amd64 = entry("2.0/stable", { revision: 7 });
+    render(RockChannels, {
+      rock: makeRock([
+        {
+          ...amd64,
+          revision: {
+            ...amd64.revision,
+            sboms: [{ format: "spdx2.3.json", url }],
+          },
+        },
+        entry("2.0/stable", { revision: 8, architecture: "arm64" }),
+      ]),
+    });
+
+    await userEvent.click(page.getByRole("button", { name: "2.0/stable" }));
+    const panel = page.getByRole("dialog");
+    const headers = panel.getByRole("columnheader").elements();
+    const index = headers.findIndex((header) => header.textContent === "SBOM");
+    expect(headers[index - 1]?.textContent).toBe("Size");
+    expect(headers[index + 1]?.textContent).toBe("Updated");
+    const link = panel
+      .getByRole("row", { name: /amd64/ })
+      .getByRole("cell")
+      .nth(index)
+      .getByRole("link");
+    await expect.element(link).toHaveTextContent(/^Download$/);
+    await expect.element(link).toHaveAttribute("href", url);
+    await expect
+      .element(panel.getByRole("row", { name: /arm64/ }).getByRole("link"))
+      .not.toBeInTheDocument();
+  });
+
+  it("labels each download when a revision has multiple SBOM formats", async () => {
+    const sboms = [
+      { format: "spdx2.3.json", url: "https://api.pkg.store/7.spdx2.3.json" },
+      {
+        format: "cyclonedx.json",
+        url: "https://api.pkg.store/7.cyclonedx.json",
+      },
+    ];
+    render(RockChannels, {
+      rock: makeRock([
+        { ...entry("2.0/stable"), revision: { revision: 7, sboms } },
+      ]),
+    });
+
+    await userEvent.click(page.getByRole("button", { name: "2.0/stable" }));
+    const panel = page.getByRole("dialog");
+    for (const { format, url } of sboms) {
+      const link = panel.getByText(`Download (${format})`, { exact: true });
+      await expect.element(link).toHaveAttribute("href", url);
+      await expect.element(link).toHaveAttribute("download");
+    }
+  });
+
   it("paginates when there are more rows than the page size", async () => {
     const risks = ["stable", "candidate", "beta", "edge"];
     const channels = ["26.04", "24.04", "22.04"].flatMap((base, b) =>

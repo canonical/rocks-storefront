@@ -1,5 +1,6 @@
 import type {
   ChannelMapItem,
+  Revision,
   RockBase,
   RockInfoResponse,
 } from "$lib/server/api/types";
@@ -226,6 +227,7 @@ export function getGroupedChannelRows(
 }
 
 export interface RevisionRow {
+  sboms: NonNullable<Revision["sboms"]>;
   revision: number | null;
   risk: string;
   architecture: string;
@@ -243,6 +245,7 @@ export function getChannelRevisions(
     if (item.channel?.name !== channelTag) continue;
     rows.push({
       revision: item.revision?.revision ?? null,
+      sboms: item.revision?.sboms ?? [],
       risk: item.channel?.risk ?? "",
       architecture: resolveArchitecture(item),
       size: item.revision?.download?.size ?? null,

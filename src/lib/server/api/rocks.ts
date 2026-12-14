@@ -48,6 +48,7 @@ const FIELDS = [
   "website",
   "created-at",
   "download",
+  "sboms",
   "version",
   "revision",
   "channel-map",

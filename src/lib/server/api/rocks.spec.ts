@@ -125,6 +125,7 @@ describe("ApiClient.getRockDetails", () => {
     const fields = fetchedUrl(fetchMock).searchParams.get("fields");
     expect(fields).toContain("summary");
     expect(fields).toContain("channel-map");
+    expect(fields).toContain("sboms");
   });
 
   it("returns the decoded response body", async () => {
