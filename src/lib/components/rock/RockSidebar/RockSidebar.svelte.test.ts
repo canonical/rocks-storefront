@@ -55,19 +55,23 @@ describe("RockSidebar.svelte source code", () => {
   });
 
   it("ignores link keys it does not recognise", async () => {
-    const { container } = render(RockSidebar, {
+    render(RockSidebar, {
       rock: makeInfoRock({
         metadata: { links: { sponsorship: ["https://example.com/pay"] } },
       }),
     });
 
-    expect(container.textContent).not.toContain("Source code");
+    await expect
+      .element(page.getByText("Source code", { exact: true }))
+      .not.toBeInTheDocument();
   });
 
   it("omits the section when there are no source links", async () => {
-    const { container } = render(RockSidebar, { rock: makeInfoRock() });
+    render(RockSidebar, { rock: makeInfoRock() });
 
-    expect(container.textContent).not.toContain("Source code");
+    await expect
+      .element(page.getByText("Source code", { exact: true }))
+      .not.toBeInTheDocument();
   });
 
   it("opens source links in a new tab without leaking the opener", async () => {
@@ -168,9 +172,11 @@ describe("RockSidebar.svelte architectures", () => {
   });
 
   it("omits the section when there are no architectures", async () => {
-    const { container } = render(RockSidebar, { rock: makeInfoRock() });
+    render(RockSidebar, { rock: makeInfoRock() });
 
-    expect(container.textContent).not.toContain("Architectures");
+    await expect
+      .element(page.getByText("Architectures", { exact: true }))
+      .not.toBeInTheDocument();
   });
 });
 
@@ -190,11 +196,13 @@ describe("RockSidebar.svelte os", () => {
   });
 
   it("omits the section when no track names an os", async () => {
-    const { container } = render(RockSidebar, {
+    render(RockSidebar, {
       rock: makeInfoRock({ "channel-map": [makeChannel({ name: "edge" })] }),
     });
 
-    expect(container.textContent).not.toContain("OS");
+    await expect
+      .element(page.getByText("OS", { exact: true }))
+      .not.toBeInTheDocument();
   });
 });
 
@@ -208,11 +216,13 @@ describe("RockSidebar.svelte license", () => {
   });
 
   it("omits the section for a whitespace-only license", async () => {
-    const { container } = render(RockSidebar, {
+    render(RockSidebar, {
       rock: makeInfoRock({ metadata: { license: "   " } }),
     });
 
-    expect(container.textContent).not.toContain("License");
+    await expect
+      .element(page.getByText("License", { exact: true }))
+      .not.toBeInTheDocument();
   });
 });
 
@@ -260,9 +270,11 @@ describe("RockSidebar.svelte contacts", () => {
   });
 
   it("omits the section when there are no contacts", async () => {
-    const { container } = render(RockSidebar, { rock: makeInfoRock() });
+    render(RockSidebar, { rock: makeInfoRock() });
 
-    expect(container.textContent).not.toContain("Contacts");
+    await expect
+      .element(page.getByText("Contacts", { exact: true }))
+      .not.toBeInTheDocument();
   });
 });
 

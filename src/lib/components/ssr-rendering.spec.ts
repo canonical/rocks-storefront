@@ -15,7 +15,7 @@ import {
 const ROCK = makeInfoRock({
   name: "redis",
   "default-track": "7.2",
-  "channel-map": [makeChannel({ architecture: "amd64" })],
+  "channel-map": [makeChannel({ name: "7.2/stable", architecture: "amd64" })],
   metadata: {
     title: "Redis",
     summary: "An in-memory data store.",
@@ -27,13 +27,23 @@ const ROCK = makeInfoRock({
   },
 });
 
+/** Visible text of server-rendered HTML, so assertions can't match SVG path data or attributes. */
+function visibleText(html: string): string {
+  return html
+    .replace(/<svg[\s\S]*?<\/svg>/g, "")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 describe("RockHero server rendering", () => {
   it("emits the title, publisher, and quick pull tag", () => {
-    const { body } = render(RockHero, { props: { rock: ROCK } });
+    const text = visibleText(render(RockHero, { props: { rock: ROCK } }).body);
 
-    expect(body).toContain("Redis");
-    expect(body).toContain("Canonical");
-    expect(body).toContain("7.2");
+    expect(text).toContain("Redis");
+    expect(text).toContain("By Canonical");
+    expect(text).toContain("rocks.pkg.store/ubuntu/redis:7.2_stable");
   });
 
   it("emits an h1 so the page has a heading before hydration", () => {
@@ -47,7 +57,8 @@ describe("RockHero server rendering", () => {
       props: { rock: makeInfoRock({ name: "bare" }) },
     });
 
-    expect(body).toContain("bare");
+    const [, heading = ""] = body.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) ?? [];
+    expect(visibleText(heading)).toBe("bare");
   });
 });
 
@@ -77,7 +88,7 @@ describe("RockDescription server rendering", () => {
       props: { rock: makeInfoRock() },
     });
 
-    expect(body).toContain("No description provided.");
+    expect(visibleText(body)).toContain("No description provided.");
   });
 });
 
@@ -86,8 +97,8 @@ describe("RockSidebar server rendering", () => {
     const { body } = render(RockSidebar, { props: { rock: ROCK } });
 
     expect(body).toContain("https://github.com/canonical/redis-rock");
-    expect(body).toContain("AMD64");
-    expect(body).toContain("Apache-2.0");
+    expect(visibleText(body)).toContain("AMD64");
+    expect(visibleText(body)).toContain("Apache-2.0");
     expect(body).toContain("mailto:team@example.com");
   });
 
@@ -114,7 +125,7 @@ describe("RockSidebar server rendering", () => {
       },
     });
 
-    expect(body).toContain("Source code");
+    expect(visibleText(body)).toContain("Source code");
   });
 });
 
@@ -136,8 +147,8 @@ describe("RockList server rendering", () => {
   it("emits the empty state with no rocks", () => {
     const { body } = render(RockList, { props: { rocks: [] } });
 
-    expect(body).toContain("No results found");
-    expect(body).toContain("Contact us");
+    expect(visibleText(body)).toContain("No results found");
+    expect(visibleText(body)).toContain("Contact us");
   });
 });
 
@@ -153,9 +164,17 @@ describe("Tabs server rendering", () => {
       },
     });
 
-    expect(body).toContain('aria-current="page"');
-    expect(body).toContain("Description");
-    expect(body).toContain("Tags");
+    const links = [...body.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(
+      ([, attributes, content]) => ({
+        label: visibleText(content),
+        current: attributes.includes('aria-current="page"'),
+      }),
+    );
+
+    expect(links).toEqual([
+      { label: "Description", current: false },
+      { label: "Tags", current: true },
+    ]);
   });
 });
 
