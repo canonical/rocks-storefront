@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Checkbox } from "@canonical/svelte-ds-app-launchpad";
+  import { CheckboxInput } from "@canonical/svelte-ds-global-form";
   import { array, optional, string } from "valibot";
   import { RockList } from "$lib/components/rock/RockList";
   import { Heading } from "$lib/components/ui/Heading";
@@ -59,29 +59,28 @@
     <Heading class="visually-hidden" level={1}>Rocks store</Heading>
 
     <div class="grid responsive">
-        <div style="grid-column: span 3"></div>
+        <div style="grid-column: span 4"></div>
 
-        <div style="grid-column: span 9">
+        <div style="grid-column: span 12">
             <SearchForm name="q" bind:value={params.q} loading={$effect.pending() > 0} />
         </div>
 
-        <aside style="grid-column: span 3">
+        <aside style="grid-column: span 4">
             <Heading level={2}><SmallCaps>Categories</SmallCaps></Heading>
 
             <!-- TODO: change this in some way to move the form logic into the SearchForm component -->
             <fieldset class="ds checkbox-group">
                 <legend class="visually-hidden">Categories</legend>
-                {#each CATEGORIES as category}
-                    {@const lower = category.toLowerCase() }
-                    <label class="ds checkbox-label" for="checkbox-{lower}">
-                        <Checkbox id="checkbox-{lower}" form="search-form" name="category" bind:group={params.category} value={category}/>
+                {#each CATEGORIES as category (category)}
+                    <label>
+                        <CheckboxInput form="search-form" name="category" bind:group={params.category} value={category}/>
                         {category}
                     </label>
                 {/each}
             </fieldset>
         </aside>
 
-        <section style="grid-column: span 9">
+        <section style="grid-column: span 12">
             <RockList rocks={(await rocksRequest).results} />
         </section>
     </div>

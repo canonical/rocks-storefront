@@ -41,6 +41,25 @@ test.describe("home page", () => {
       page.getByRole("heading", { name, level: 5, exact: true }),
     ).toBeVisible();
   });
+
+  test("filters results from the category checkboxes", async ({ page }) => {
+    await page.goto("/");
+    const data = page.getByRole("checkbox", { name: "Data" });
+    const web = page.getByRole("checkbox", { name: "Web" });
+
+    await data.check();
+    await web.check();
+
+    await expect(page).toHaveURL(/[?&]category=Data/);
+    await expect(page).toHaveURL(/[?&]category=Web/);
+
+    await data.uncheck();
+
+    await expect(data).not.toBeChecked();
+    await expect(web).toBeChecked();
+    await expect(page).not.toHaveURL(/[?&]category=Data/);
+    await expect(page).toHaveURL(/[?&]category=Web/);
+  });
 });
 
 test.describe("home page without javascript", () => {
@@ -50,6 +69,18 @@ test.describe("home page without javascript", () => {
     await page.goto("/");
 
     await expect(page.locator("a.name").first()).toBeVisible();
+  });
+
+  test("server renders the selected categories as checked", async ({
+    page,
+  }) => {
+    await page.goto("/?category=Data&category=Web");
+
+    await expect(page.getByRole("checkbox", { name: "Data" })).toBeChecked();
+    await expect(page.getByRole("checkbox", { name: "Web" })).toBeChecked();
+    await expect(
+      page.getByRole("checkbox", { name: "Identity" }),
+    ).not.toBeChecked();
   });
 });
 
