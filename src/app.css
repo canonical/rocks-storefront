@@ -55,9 +55,14 @@
   }
 }
 
+/* Pragma's grid has 16 columns on desktop: a quarter for the aside, the rest for the main column. */
 @media (min-width: 1280px) {
+  .app-columns__aside {
+    grid-column: span 4;
+  }
+
   .app-columns__main {
-    grid-column: span 9;
+    grid-column: span 12;
   }
 }
 

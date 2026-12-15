@@ -58,14 +58,14 @@
 <div class="app-container home-page">
     <Heading class="visually-hidden" level={1}>Rocks store</Heading>
 
-    <div class="grid responsive">
-        <div style="grid-column: span 3"></div>
+    <div class="grid responsive app-columns">
+        <div class="app-columns__aside"></div>
 
-        <div style="grid-column: span 9">
+        <div class="app-columns__main">
             <SearchForm name="q" bind:value={params.q} loading={$effect.pending() > 0} />
         </div>
 
-        <aside style="grid-column: span 3">
+        <aside class="app-columns__aside">
             <Heading level={2}><SmallCaps>Categories</SmallCaps></Heading>
 
             <!-- TODO: change this in some way to move the form logic into the SearchForm component -->
@@ -81,7 +81,7 @@
             </fieldset>
         </aside>
 
-        <section style="grid-column: span 9">
+        <section class="app-columns__main">
             <RockList rocks={(await rocksRequest).results} />
         </section>
     </div>
