@@ -1,11 +1,11 @@
 <script lang="ts">
   import {
-    Button,
     Link,
     RelativeDateTime,
     Select,
     Tooltip,
   } from "@canonical/svelte-ds-app-launchpad";
+  import { Button } from "@canonical/svelte-ds-global";
   import { ChevronRightIcon, InformationIcon } from "@canonical/svelte-icons";
   import { RockChannelPanel } from "$lib/components/rock/RockChannelPanel";
   import { RockCommandPanel } from "$lib/components/rock/RockCommandPanel";
@@ -96,7 +96,11 @@
           {#if imageReference}
             <CopyableCode value={imageReference} />
           {/if}
-          <Button type="button" onclick={() => commandPanel?.showModal()}>
+          <Button
+            importance="secondary"
+            type="button"
+            onclick={() => commandPanel?.showModal()}
+          >
             Build your command
           </Button>
         </div>
@@ -242,6 +246,7 @@
       {#if totalPages > 1}
         <div class="rock-channels__pagination">
           <Button
+            importance="secondary"
             type="button"
             disabled={page <= 1}
             onclick={() => (currentPage = page - 1)}
@@ -250,6 +255,7 @@
           </Button>
           <span class="rock-channels__page-status">Page {page} of {totalPages}</span>
           <Button
+            importance="secondary"
             type="button"
             disabled={page >= totalPages}
             onclick={() => (currentPage = page + 1)}

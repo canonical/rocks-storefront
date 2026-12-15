@@ -35,6 +35,7 @@
     "@canonical/styles": "0.51.0",
     "@canonical/styles-typography": "0.51.0",
     "@canonical/svelte-ds-app-launchpad": "0.27.0",
+    "@canonical/svelte-ds-global": "0.51.0",
     "@canonical/svelte-ds-global-form": "0.51.0",
     "@canonical/svelte-icons": "0.2.0",
     "@floating-ui/dom": "1.7.6",

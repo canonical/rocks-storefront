@@ -4,5 +4,7 @@
   background: transparent;
   cursor: pointer;
   line-height: 1;
+  /* Keep the icon the same size everywhere, even next to small text like in tables. */
+  font-size: var(--dimension-200);
   flex-shrink: 0;
 }
