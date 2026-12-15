@@ -72,9 +72,8 @@
             <fieldset class="ds checkbox-group">
                 <legend class="visually-hidden">Categories</legend>
                 {#each CATEGORIES as category (category)}
-                    {@const lower = category.toLowerCase() }
-                    <label for="checkbox-{lower}">
-                        <CheckboxInput id="checkbox-{lower}" form="search-form" name="category" bind:group={params.category} value={category}/>
+                    <label>
+                        <CheckboxInput form="search-form" name="category" bind:group={params.category} value={category}/>
                         {category}
                     </label>
                 {/each}
