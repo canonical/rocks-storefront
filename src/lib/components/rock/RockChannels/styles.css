@@ -131,3 +131,9 @@
 .ds.rock-channels .rock-channels__get .ds.copyable-code {
   flex: 1 1 var(--app-code-min-width);
 }
+
+/* Launchpad sets a negative --focus-outline-offset on <html>; restore the
+   1px gap the global Button expects around its focus ring. */
+.ds.rock-channels .ds.button.rock-channels__button {
+  --focus-outline-offset: 1px;
+}

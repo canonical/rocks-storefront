@@ -36,6 +36,11 @@
   line-height: var(--line-height);
 }
 
+/* Pragma sets small caps on h5; keep commands in headings in their real case. */
+.ds.rock-description .rock-description__body :is(h1, h2, h3, h4, h5, h6) code {
+  font-variant-caps: normal;
+}
+
 .ds.rock-description .rock-description__body :is(code, pre) {
   font-family: var(--typography-font-family-monospace);
 }
