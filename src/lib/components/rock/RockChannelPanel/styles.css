@@ -40,7 +40,6 @@
 }
 
 .ds.rock-channel-panel .rock-channel-panel__digest-cell {
-  /* Use whatever width the other columns leave. */
   width: 100%;
   font-family: var(--typography-font-family-monospace);
 }
