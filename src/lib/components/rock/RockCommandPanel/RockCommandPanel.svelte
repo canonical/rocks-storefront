@@ -122,7 +122,6 @@
       {#if channelTag}
         <div class="rock-command-panel__actions">
           <Button
-            class="rock-command-panel__button"
             anticipation="constructive"
             type="button"
             onclick={() => clipboard.copy(command)}
@@ -130,7 +129,6 @@
             {clipboard.copied ? "Copied" : "Copy"}
           </Button>
           <Button
-            class="rock-command-panel__button"
             importance="secondary"
             type="button"
             onclick={() => {

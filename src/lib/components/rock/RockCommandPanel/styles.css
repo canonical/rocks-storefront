@@ -33,9 +33,3 @@
   display: flex;
   gap: var(--space-200);
 }
-
-/* Launchpad sets a negative --focus-outline-offset on <html>; restore the
-   1px gap the global Button expects around its focus ring. */
-.ds.rock-command-panel .ds.button.rock-command-panel__button {
-  --focus-outline-offset: 1px;
-}

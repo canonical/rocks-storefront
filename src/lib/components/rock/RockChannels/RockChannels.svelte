@@ -97,7 +97,6 @@
             <CopyableCode value={imageReference} />
           {/if}
           <Button
-            class="rock-channels__button"
             importance="secondary"
             type="button"
             onclick={() => commandPanel?.showModal()}
@@ -247,7 +246,6 @@
       {#if totalPages > 1}
         <div class="rock-channels__pagination">
           <Button
-            class="rock-channels__button"
             importance="secondary"
             type="button"
             disabled={page <= 1}
@@ -257,7 +255,6 @@
           </Button>
           <span class="rock-channels__page-status">Page {page} of {totalPages}</span>
           <Button
-            class="rock-channels__button"
             importance="secondary"
             type="button"
             disabled={page >= totalPages}
