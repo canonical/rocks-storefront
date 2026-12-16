@@ -40,6 +40,11 @@
     inset: 0;
   }
 
+  /* Show rock names as written (e.g. "valkey", not "VALKEY"). */
+  .name .ds.heading {
+    font-variant-caps: normal;
+  }
+
   .publisher {
     display: flex;
     align-items: center;

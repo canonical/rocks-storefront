@@ -41,8 +41,6 @@
 
 .ds.rock-channel-panel .rock-channel-panel__digest-cell {
   width: 100%;
-  min-width: 18ch;
-  max-width: 0;
   font-family: var(--typography-font-family-monospace);
 }
 
@@ -54,6 +52,11 @@
 }
 
 .ds.rock-channel-panel .rock-channel-panel__digest-text {
+  /* Long digests don't widen the table; they get cut off with "…" instead. */
+  contain: inline-size;
+  flex: 1;
+  /* Always show at least ~12 characters. On small screens the table scrolls. */
+  min-inline-size: 12ch;
   overflow: hidden;
   text-overflow: ellipsis;
 }

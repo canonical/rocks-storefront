@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Button, Select } from "@canonical/svelte-ds-app-launchpad";
+  import { Select } from "@canonical/svelte-ds-app-launchpad";
+  import { Button } from "@canonical/svelte-ds-global";
   import { CloseIcon } from "@canonical/svelte-icons";
   import { onDestroy } from "svelte";
   import { CopyableCode } from "$lib/components/ui/CopyableCode";
@@ -121,13 +122,14 @@
       {#if channelTag}
         <div class="rock-command-panel__actions">
           <Button
-            severity="positive"
+            anticipation="constructive"
             type="button"
             onclick={() => clipboard.copy(command)}
           >
             {clipboard.copied ? "Copied" : "Copy"}
           </Button>
           <Button
+            importance="secondary"
             type="button"
             onclick={() => {
               close();
