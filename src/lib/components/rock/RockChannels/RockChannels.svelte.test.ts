@@ -127,17 +127,16 @@ describe("RockChannels.svelte", () => {
       .not.toBeInTheDocument();
   });
 
-  it("offers no all-versions option", async () => {
-    const { container } = render(RockChannels, {
-      rock: twoVersions(),
-    });
+  it("keeps the latest version first even after selecting an older version", async () => {
+    render(RockChannels, { rock: twoVersions() });
 
-    const versionSelect = container.querySelector<HTMLSelectElement>(
-      ".rock-channels__filters select",
-    );
-    expect(
-      [...(versionSelect?.options ?? [])].map((o) => o.textContent?.trim()),
-    ).toEqual(["1.0", "2.0 (latest)"]);
+    const version = page.getByRole("combobox", { name: "Version" });
+    const options = version.getByRole("option");
+    const labels = () => options.elements().map((o) => o.textContent?.trim());
+
+    expect(labels()).toEqual(["2.0 (latest)", "1.0"]);
+    await userEvent.selectOptions(version, "1.0");
+    expect(labels()).toEqual(["2.0 (latest)", "1.0"]);
   });
 
   it("filters rows by the selected version", async () => {

@@ -40,8 +40,12 @@
   const imageReference = $derived(getImageReference(rock));
 
   const rows = $derived(getGroupedChannelRows(rock));
-  const versions = $derived(getVersions(rock));
   const latestVersion = $derived(getLatestVersion(rock));
+  const versions = $derived.by(() => {
+    const available = getVersions(rock);
+    if (!latestVersion || !available.includes(latestVersion)) return available;
+    return [latestVersion, ...available.filter((v) => v !== latestVersion)];
+  });
   const architectures = $derived(getArchitectures(rock));
   const bases = $derived(getBases(rock));
 
