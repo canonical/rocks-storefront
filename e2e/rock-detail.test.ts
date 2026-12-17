@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { firstRockPath, setUpCspWatcher } from "./helpers";
 
@@ -62,6 +62,43 @@ test.describe("rock detail page", () => {
         .getByRole("navigation", { name: "Rock details" })
         .getByRole("link", { name: "Tags and channels" }),
     ).toHaveAttribute("aria-current", "page");
+  });
+
+  test("keeps tag controls padded after navigation and reload", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.locator("a.name").first().click();
+    await page.getByRole("link", { name: "Tags and channels" }).click();
+
+    const button = page.getByRole("button", { name: "Build your command" });
+    const version = page.getByRole("combobox", { name: "Version" });
+
+    async function checkPadding(control: Locator) {
+      await expect(control).toBeVisible();
+      const { top, bottom, start, end, em } = await control.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return {
+          top: Number.parseFloat(style.paddingBlockStart),
+          bottom: Number.parseFloat(style.paddingBlockEnd),
+          start: Number.parseFloat(style.paddingInlineStart),
+          end: Number.parseFloat(style.paddingInlineEnd),
+          em: Number.parseFloat(style.fontSize),
+        };
+      });
+      expect(Math.min(top, bottom, start, end)).toBeGreaterThan(0);
+      return (end - start) / em;
+    }
+
+    async function checkControls() {
+      await checkPadding(button);
+      // Reserve at least one extra em beyond the text inset for the chevron.
+      expect(await checkPadding(version)).toBeGreaterThanOrEqual(1);
+    }
+
+    await checkControls();
+    await page.reload();
+    await checkControls();
   });
 
   test("shows the quick pull command", async ({ page, request }) => {

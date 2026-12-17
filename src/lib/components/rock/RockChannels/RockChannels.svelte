@@ -2,10 +2,10 @@
   import {
     Link,
     RelativeDateTime,
-    Select,
     Tooltip,
   } from "@canonical/svelte-ds-app-launchpad";
   import { Button } from "@canonical/svelte-ds-global";
+  import { SelectInput } from "@canonical/svelte-ds-global-form";
   import { ChevronRightIcon, InformationIcon } from "@canonical/svelte-icons";
   import { RockChannelPanel } from "$lib/components/rock/RockChannelPanel";
   import { RockCommandPanel } from "$lib/components/rock/RockCommandPanel";
@@ -138,31 +138,39 @@
     <div class="rock-channels__filters">
       <label class="rock-channels__filter">
         <span>Version</span>
-        <Select bind:value={versionFilter} onchange={resetPage}>
-          {#each versions as version (version)}
-            <option value={version}>
-              {version === latestVersion ? `${version} (latest)` : version}
-            </option>
-          {/each}
-        </Select>
+        <SelectInput
+          class="app-inline-select"
+          bind:value={versionFilter}
+          onchange={resetPage}
+          options={versions.map((value) => ({
+            value,
+            label: value === latestVersion ? `${value} (latest)` : value,
+          }))}
+        />
       </label>
       <label class="rock-channels__filter">
         <span>Architecture</span>
-        <Select bind:value={architectureFilter} onchange={resetPage}>
-          <option value="">All</option>
-          {#each architectures as architecture (architecture)}
-            <option value={architecture}>{architecture}</option>
-          {/each}
-        </Select>
+        <SelectInput
+          class="app-inline-select"
+          bind:value={architectureFilter}
+          onchange={resetPage}
+          options={[
+            { value: "", label: "All" },
+            ...architectures.map((value) => ({ value, label: value })),
+          ]}
+        />
       </label>
       <label class="rock-channels__filter">
         <span>OS</span>
-        <Select bind:value={osFilter} onchange={resetPage}>
-          <option value="">All</option>
-          {#each bases as base (base)}
-            <option value={base}>{base}</option>
-          {/each}
-        </Select>
+        <SelectInput
+          class="app-inline-select"
+          bind:value={osFilter}
+          onchange={resetPage}
+          options={[
+            { value: "", label: "All" },
+            ...bases.map((value) => ({ value, label: value })),
+          ]}
+        />
       </label>
     </div>
 

@@ -51,8 +51,9 @@ Pragma now publishes global Svelte packages (`svelte-ds-global`, `svelte-ds-glob
 | Base component | Source |
 | --- | --- |
 | Checkbox (home page categories) | Global — `CheckboxInput` from `@canonical/svelte-ds-global-form` |
+| Select (channel filters and command builder) | Global — `SelectInput` from `@canonical/svelte-ds-global-form` |
 | Button (action buttons) | Global — `Button` from `@canonical/svelte-ds-global` |
-| Everything else Pragma-backed (link-style Buttons, Link, Select, SearchBox, Chip, Tooltip, DateTime, Table, SidePanel) | Launchpad, until migrated |
+| Everything else Pragma-backed (link-style Buttons, Link, SearchBox, Chip, Tooltip, DateTime, Table, SidePanel) | Launchpad, until migrated |
 
 Global packages ship uncompiled `.svelte` files (built with `svelte-package`) that our Vite build compiles, plus a `styles.css` per component on the generic tokens, in the `ds.components.global` cascade layer. They require `@canonical/styles` on the same version line (currently `0.51`).
 
@@ -72,12 +73,14 @@ This mirrors Pragma's own SvelteKit boilerplate; it isn't stated in the componen
 Imported once in [`src/app.css`](../src/app.css):
 
 - `@canonical/styles` — generic tokens + typography (**what we author with**)
-- `@canonical/svelte-ds-global-form/index.css` is **not** imported yet: it only styles the chrome-based inputs (`.ds.input`, `.ds.form`), which the checkbox doesn't use. Add it with the first text/select input from that package.
+- `@canonical/svelte-ds-global-form/index.css` — shared input styles required by `SelectInput`. Inline filters override the default full width; the command builder keeps it.
 - `@canonical/svelte-ds-app-launchpad/styles.css` + `@canonical/launchpad-design-tokens/...` — needed so the launchpad components we reuse render correctly
 
 ### Launchpad's global stylesheet sits in the lowest cascade layer
 
-Launchpad's global stylesheet (reset, `html`/`body` font and colours, focus outlines) ships unlayered, and unlayered CSS beats every Pragma layer — its `* { padding: 0; margin: 0 }` stripped the padding off global components such as Button. `app.css` declares `@layer launchpad;` before importing Pragma and imports that stylesheet with `layer(launchpad)`, so Pragma's reset and components win. Launchpad *components* are unaffected: their own CSS stays unlayered.
+Launchpad's global stylesheet (reset, `html`/`body` font and colours, focus outlines) ships unlayered, so `app.css` imports it with `layer(launchpad)`. Launchpad *components* are unaffected: their own CSS stays unlayered.
+
+[`src/routes/+layout.svelte`](../src/routes/+layout.svelte) imports `app.css` first. It declares `@layer launchpad;` before importing `@canonical/styles`, which orders `normalize` before Pragma's component layers. Layer order is fixed on first appearance. This import order doesn't guarantee CSS injection order in development: if Vite injects component styles first, the resets can still strip button and select padding.
 
 Side effects handled in our own styles: `ui/SidePanel` removes the browser's default `<dialog>` padding (the Launchpad reset used to), and rock card titles opt out of Pragma's small-caps `h5`.
 
