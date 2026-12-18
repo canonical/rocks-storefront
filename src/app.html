@@ -4,6 +4,8 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="color-scheme" content="light dark" />
+		<!-- Set layer order here because Vite can inject component CSS before app.css. -->
+		<style>@layer launchpad, normalize, ds.tokens, ds.reset;</style>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

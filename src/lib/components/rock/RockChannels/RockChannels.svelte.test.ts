@@ -127,17 +127,16 @@ describe("RockChannels.svelte", () => {
       .not.toBeInTheDocument();
   });
 
-  it("offers no all-versions option", async () => {
-    const { container } = render(RockChannels, {
-      rock: twoVersions(),
-    });
+  it("keeps the latest version first even after selecting an older version", async () => {
+    render(RockChannels, { rock: twoVersions() });
 
-    const versionSelect = container.querySelector<HTMLSelectElement>(
-      ".rock-channels__filters select",
-    );
-    expect(
-      [...(versionSelect?.options ?? [])].map((o) => o.textContent?.trim()),
-    ).toEqual(["1.0", "2.0 (latest)"]);
+    const version = page.getByRole("combobox", { name: "Version" });
+    const options = version.getByRole("option");
+    const labels = () => options.elements().map((o) => o.textContent?.trim());
+
+    expect(labels()).toEqual(["2.0 (latest)", "1.0"]);
+    await userEvent.selectOptions(version, "1.0");
+    expect(labels()).toEqual(["2.0 (latest)", "1.0"]);
   });
 
   it("filters rows by the selected version", async () => {
@@ -241,6 +240,29 @@ describe("RockChannels.svelte", () => {
       .toBeVisible();
   });
 
+  it("filters channel revisions by architecture and restores them with All", async () => {
+    render(RockChannels, {
+      rock: makeRock([
+        entry("2.0/stable", { revision: 7 }),
+        entry("2.0/stable", { revision: 8, architecture: "arm64" }),
+      ]),
+    });
+
+    await userEvent.click(page.getByRole("button", { name: "2.0/stable" }));
+    const panel = page.getByRole("dialog");
+    const filter = panel.getByRole("combobox", { name: "Architecture" });
+    const amd64 = panel.getByRole("row", { name: /amd64/ });
+    const arm64 = panel.getByRole("row", { name: /arm64/ });
+
+    await userEvent.selectOptions(filter, "arm64");
+    await expect.element(arm64).toBeVisible();
+    await expect.element(amd64).not.toBeInTheDocument();
+
+    await userEvent.selectOptions(filter, "");
+    await expect.element(amd64).toBeVisible();
+    await expect.element(arm64).toBeVisible();
+  });
+
   it("links SBOMs only on the matching architecture row", async () => {
     const url = "https://api.pkg.store/api/v1/sboms/download/7.spdx2.3.json";
     const amd64 = entry("2.0/stable", { revision: 7 });
@@ -298,11 +320,12 @@ describe("RockChannels.svelte", () => {
     }
   });
 
-  it("paginates when there are more rows than the page size", async () => {
+  it("returns to the first page after filtering channels by architecture", async () => {
     const risks = ["stable", "candidate", "beta", "edge"];
     const channels = ["26.04", "24.04", "22.04"].flatMap((base, b) =>
       risks.map((risk, r) =>
         entry(`1.0-${base}/${risk}`, {
+          architecture: b === 0 && r === 0 ? "arm64" : "amd64",
           releasedAt: `2026-01-${String(b * 4 + r + 1).padStart(2, "0")}T00:00:00Z`,
         }),
       ),
@@ -314,6 +337,18 @@ describe("RockChannels.svelte", () => {
     await userEvent.click(page.getByRole("button", { name: "Next" }));
 
     await expect.element(page.getByText("Page 2 of 2")).toBeVisible();
+
+    const filter = page.getByRole("combobox", { name: "Architecture" });
+    await userEvent.selectOptions(filter, "arm64");
+    await expect
+      .element(page.getByRole("cell", { name: "1.0-26.04/stable" }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Next" }))
+      .not.toBeInTheDocument();
+
+    await userEvent.selectOptions(filter, "");
+    await expect.element(page.getByText("Page 1 of 2")).toBeVisible();
   });
 
   it("does not show pagination when rows fit on one page", async () => {
@@ -386,10 +421,11 @@ describe("RockChannels.svelte", () => {
   it("opens the channel details for the command builder's selection", async () => {
     render(RockChannels, {
       rock: makeRock([
-        entry("2.0-26.04/edge", {
+        entry("2.0-26.04/stable", {
           version: "2.0",
           releasedAt: "2026-06-01T00:00:00Z",
         }),
+        entry("1.0-24.04/stable"),
         entry("1.0-24.04/edge", {
           version: "1.0",
           releasedAt: "2026-01-01T00:00:00Z",
@@ -400,7 +436,15 @@ describe("RockChannels.svelte", () => {
     await userEvent.click(
       page.getByRole("button", { name: "Build your command" }),
     );
-    await userEvent.selectOptions(page.getByRole("combobox").nth(1), "1.0");
+    const builder = page.getByRole("dialog");
+    await userEvent.selectOptions(
+      builder.getByRole("combobox", { name: "Version" }),
+      "1.0",
+    );
+    await userEvent.selectOptions(
+      builder.getByRole("combobox", { name: "Risk level" }),
+      "edge",
+    );
     await userEvent.click(page.getByRole("button", { name: "View details" }));
 
     await expect

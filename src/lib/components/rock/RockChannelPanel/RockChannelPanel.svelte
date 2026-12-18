@@ -7,11 +7,8 @@
 </script>
 
 <script lang="ts">
-  import {
-    DateTime,
-    Link,
-    Select,
-  } from "@canonical/svelte-ds-app-launchpad";
+  import { DateTime, Link } from "@canonical/svelte-ds-app-launchpad";
+  import { SelectInput } from "@canonical/svelte-ds-global-form";
   import { CloseIcon } from "@canonical/svelte-icons";
   import {
     SidePanel,
@@ -77,12 +74,14 @@
       {#if architectures.length > 1}
         <label class="rock-channel-panel__filter">
           <span>Architecture</span>
-          <Select bind:value={architectureFilter}>
-            <option value="">All</option>
-            {#each architectures as architecture (architecture)}
-              <option value={architecture}>{architecture}</option>
-            {/each}
-          </Select>
+          <SelectInput
+            class="app-inline-select"
+            bind:value={architectureFilter}
+            options={[
+              { value: "", label: "All" },
+              ...architectures.map((value) => ({ value, label: value })),
+            ]}
+          />
         </label>
       {/if}
 

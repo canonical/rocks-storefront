@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Select } from "@canonical/svelte-ds-app-launchpad";
   import { Button } from "@canonical/svelte-ds-global";
+  import { SelectInput } from "@canonical/svelte-ds-global-form";
   import { CloseIcon } from "@canonical/svelte-icons";
   import { onDestroy } from "svelte";
   import { CopyableCode } from "$lib/components/ui/CopyableCode";
@@ -22,6 +22,7 @@
   import "./styles.css";
 
   const componentCssClassName = "ds rock-command-panel";
+  const toolOptions = TOOLS.map(({ id, label }) => ({ value: id, label }));
 
   let { rock, onViewDetails }: RockCommandPanelProps = $props();
 
@@ -80,39 +81,34 @@
 
       <label class="rock-command-panel__field">
         <span>Tool</span>
-        <Select bind:value={tool}>
-          {#each TOOLS as option (option.id)}
-            <option value={option.id}>{option.label}</option>
-          {/each}
-        </Select>
+        <SelectInput bind:value={tool} options={toolOptions} />
       </label>
 
       <label class="rock-command-panel__field">
         <span>Version</span>
-        <Select bind:value={version}>
-          {#each options.versions as option (option)}
-            <option value={option}>{option}</option>
-          {/each}
-        </Select>
+        <SelectInput
+          bind:value={version}
+          options={options.versions.map((value) => ({ value, label: value }))}
+        />
       </label>
 
       <label class="rock-command-panel__field">
         <span>Architecture</span>
-        <Select bind:value={architecture}>
-          <option value={ANY}>{ANY}</option>
-          {#each options.architectures as option (option)}
-            <option value={option}>{option}</option>
-          {/each}
-        </Select>
+        <SelectInput
+          bind:value={architecture}
+          options={[ANY, ...options.architectures].map((value) => ({
+            value,
+            label: value,
+          }))}
+        />
       </label>
 
       <label class="rock-command-panel__field">
         <span>Risk level</span>
-        <Select bind:value={risk}>
-          {#each options.risks as option (option)}
-            <option value={option}>{option}</option>
-          {/each}
-        </Select>
+        <SelectInput
+          bind:value={risk}
+          options={options.risks.map((value) => ({ value, label: value }))}
+        />
       </label>
 
       {#if command}

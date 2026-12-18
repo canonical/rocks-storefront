@@ -1,12 +1,9 @@
-/* Pragma styles win over Launchpad's page-wide styles. Without this, Launchpad
- * removes the padding from every element, including Pragma buttons. */
-@layer launchpad;
-
 /* Generic Pragma stylesheet + tokens — the target foundation for our
  * own components. Provides --color-*, --space-*, --dimension-* and typography.
  * Its @layer architecture keeps its reset low-priority so it doesn't override
  * the launchpad component styles below. */
 @import "@canonical/styles";
+@import "@canonical/svelte-ds-global-form/index.css";
 
 /* Pragma (Launchpad) design system — token + component styles. */
 @import "@canonical/svelte-ds-app-launchpad/styles.css" layer(launchpad);
@@ -68,6 +65,11 @@
   .app-columns__main {
     grid-column: span 12;
   }
+}
+
+.app-inline-select {
+  inline-size: auto;
+  min-inline-size: 0;
 }
 
 /* Reserve the scrollbar gutter so pages with and without a scrollbar keep the

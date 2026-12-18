@@ -83,6 +83,7 @@
 
 .ds.rock-channels .rock-channels__filter {
   display: flex;
+  min-inline-size: 0;
   align-items: center;
   gap: var(--space-150);
 }
