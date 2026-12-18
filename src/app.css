@@ -1,7 +1,3 @@
-/* Pragma styles win over Launchpad's page-wide styles. Without this, Launchpad
- * removes the padding from every element, including Pragma buttons. */
-@layer launchpad;
-
 /* Generic Pragma stylesheet + tokens — the target foundation for our
  * own components. Provides --color-*, --space-*, --dimension-* and typography.
  * Its @layer architecture keeps its reset low-priority so it doesn't override

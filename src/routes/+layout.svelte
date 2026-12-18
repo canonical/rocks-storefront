@@ -1,10 +1,10 @@
 <script lang="ts">
-  import "../app.css";
   import { expoOut } from "svelte/easing";
   import { slide } from "svelte/transition";
   import { navigating } from "$app/state";
   import favicon from "$lib/assets/favicon.png";
   import { SiteHeader } from "$lib/components/layout/SiteHeader";
+  import "../app.css";
   import "./layout.css";
 
   let { children } = $props();

@@ -80,7 +80,7 @@ Imported once in [`src/app.css`](../src/app.css):
 
 Launchpad's global stylesheet (reset, `html`/`body` font and colours, focus outlines) ships unlayered, so `app.css` imports it with `layer(launchpad)`. Launchpad *components* are unaffected: their own CSS stays unlayered.
 
-[`src/routes/+layout.svelte`](../src/routes/+layout.svelte) imports `app.css` first. It declares `@layer launchpad;` before importing `@canonical/styles`, which orders `normalize` before Pragma's component layers. Layer order is fixed on first appearance. This import order doesn't guarantee CSS injection order in development: if Vite injects component styles first, the resets can still strip button and select padding.
+Layer order is fixed on first appearance, and Vite can inject component CSS before `app.css` in development. [`src/app.html`](../src/app.html) declares `@layer launchpad, normalize, ds.tokens, ds.reset;` before `%sveltekit.head%` so resets stay below Pragma's component styles and don't strip button and select padding.
 
 Side effects handled in our own styles: `ui/SidePanel` removes the browser's default `<dialog>` padding (the Launchpad reset used to), and rock card titles opt out of Pragma's small-caps `h5`.
 
